@@ -1,0 +1,6 @@
+{
+  "name": "walking-buddy",
+  "private": true,
+  "type": "module",
+  "description": "KoiFlame walking buddy — a static PWA by Michael Carlson."
+}

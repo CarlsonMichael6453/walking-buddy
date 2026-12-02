@@ -1,0 +1,16 @@
+{
+  "name": "KoiFlame Walking Buddy",
+  "short_name": "KoiFlame",
+  "description": "Walk, and a koi grows. A pocket world by Michael Carlson.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07141b",
+  "theme_color": "#07141b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -4,6 +4,8 @@ A mobile-first walking game for Michael Carlson (studio: KoiFlame). Steps feed a
 
 **Live:** https://carlsonmichael6453.github.io/walking-buddy/
 
+The files are on `main` and ready to be served from the repository root. GitHub Pages still has to be turned on once: repository **Settings → Pages → Deploy from a branch → `main` → `/ (root)` → Save**. The credential available while building this repo cannot change that setting (`Resource not accessible by integration`). After that save, the URL above is the installed app.
+
 Progress stays in `localStorage` on the device. There is no account and no backend.
 
 ## Play

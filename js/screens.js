@@ -50,7 +50,7 @@ import {
   sillyTitle,
 } from "./logic.js";
 import { safePhoto } from "./media.js";
-import { bars, bonsaiSvg, esc, koiSvg, meter, ring } from "./present.js";
+import { bars, esc, koiSvg, meter, ring } from "./present.js";
 
 export function viewHtml(route, state, ui) {
   if (!state.welcomeSeen || route.name === "welcome") return welcome(state);
@@ -67,7 +67,7 @@ function welcome(state) {
     <p class="kicker">KoiFlame</p>
     <h1>A pond that keeps your walking.</h1>
     <p class="lede">Michael Carlson’s walking buddy. Steps feed a koi, and fifty smaller worlds come along for the route. Everything stays on this phone.</p>
-    <div class="pond-scene" aria-hidden="true"><div class="sky"><div class="sun"></div></div><div class="water"><div class="swimmer"><div class="koi-scale" style="--koi-scale:.8">${koiSvg(state, koiStage(0))}</div></div></div></div>
+    <div class="stage-slot hero" data-scene="welcome"></div>
     <label class="field">Your name<input id="welcome-walker" maxlength="24" value="${esc(state.profile.name)}" autocomplete="nickname"></label>
     <label class="field">Koi name<input id="welcome-koi" maxlength="18" value="${esc(state.koi.name)}"></label>
     <button type="button" class="btn" data-act="welcome">Begin</button>
@@ -84,17 +84,7 @@ function pond(state) {
   const span = next ? next.steps - stage.steps : 1;
   const into = next ? (state.stats.totalSteps - stage.steps) / span : 1;
   return `<section class="stack">
-    <div class="pond-scene ${event ? `event-${event}` : ""}" id="pond-scene">
-      <div class="sky"><div class="sun"></div>${event === "christmas" ? lights() : ""}${event === "halloween" ? `<div class="pumpkin"></div>` : ""}</div>
-      <div class="water">
-        <div class="caustic"></div>
-        <div class="lilypad p1"></div>
-        <div class="lilypad p2"></div>
-        <div class="swimmer"><div class="koi-scale" style="--koi-scale:${stage.scale}">${koiSvg(state, stage)}</div></div>
-        <div class="bubbles"><span></span><span></span><span></span></div>
-      </div>
-      ${event === "christmas" ? `<div class="snow"></div>` : ""}
-    </div>
+    <div class="stage-slot hero ${event ? `event-${event}` : ""}" id="pond-scene" data-scene="pond"></div>
     <div class="spread">
       <div>
         <p class="kicker" data-bind="stage">${esc(stage.name)}</p>
@@ -134,6 +124,7 @@ function walk(state, ui) {
   const secs = String(elapsed % 60).padStart(2, "0");
   const mph = (state.sensors.lastSpeedMps || 0) * 2.23694;
   return `<section class="stack">
+    <div class="stage-slot" data-scene="walk"></div>
     <p class="kicker">Pedometer</p>
     <h1 data-bind="today">${state.stats.todaySteps.toLocaleString()}</h1>
     <p class="lede">Steps today. This session: <b data-bind="session">${state.walk.active ? state.walk.steps : 0}</b></p>
@@ -179,6 +170,7 @@ function moodPicker(when, title) {
 function hub(state, ui) {
   const cats = [{ id: "all", label: "All" }, ...CATEGORIES];
   return `<section class="stack">
+    <div class="stage-slot compact" data-scene="modes"></div>
     <p class="kicker">Modes</p>
     <h1>Fifty ways the walk shows up.</h1>
     <label class="field">Search<input id="hub-search" value="${esc(ui.hubQuery)}" placeholder="Koi, ghost, charity…"></label>
@@ -206,6 +198,7 @@ function modePage(id, state, ui) {
     <p class="kicker">${esc(CATEGORIES.find((c) => c.id === mode.cat)?.label || "")} · ${mode.num}</p>
     <h1>${esc(mode.name)}</h1>
     <p class="lede">${esc(mode.blurb)}</p>
+    <div class="stage-slot" data-scene="${esc(mode.id)}"></div>
     ${body}
   </article>`;
 }
@@ -272,8 +265,7 @@ const painters = {
   bonsai: (s) => {
     const level = 1 + Math.floor(s.stats.totalSteps / 800);
     const styles = ["informal", "cascade", "windswept", "slanting", "literati", "broom"];
-    return `${bonsaiSvg(s.bonsai.style, level)}
-      <p class="note">Route style changes the trunk. Steps add foliage. Pruning is a flourish, not a cost.</p>
+    return `<p class="note">Route style changes the trunk. Steps add foliage. Pruning is a flourish, not a cost. Foliage level ${level}.</p>
       <div class="chips">${styles.map((st) => `<button type="button" class="chip" data-act="bonsai" data-style="${st}" aria-pressed="${s.bonsai.style === st}">${st}</button>`).join("")}</div>
       <button type="button" class="btn secondary" data-act="prune">Prune (${s.bonsai.prunes})</button>`;
   },
@@ -297,13 +289,11 @@ const painters = {
       <p>${esc(BIOMES[index].line)}</p>
       <div class="stack">${BIOMES.map((b, i) => `<div class="spread"><span>${i <= index ? "●" : "○"} ${esc(b.name)}</span><span class="tiny">${i * 100} mi</span></div>`).join("")}</div>`;
   },
-  planet: (s) => `<div class="planet-wrap"><div class="sphere" style="--water:${s.planet.water}%;--life:${s.planet.life / 100};--air:${s.planet.air / 100}"><div class="land"></div><div class="sea"></div><div class="clouds"></div></div></div>
-    ${meter("water", s.planet.water, "Water")}
+  planet: (s) => `${meter("water", s.planet.water, "Water")}
     ${meter("life", s.planet.life, "Life")}
     ${meter("air", s.planet.air, "Air")}
     ${meter("stone", s.planet.stone, "Stone from hills")}`,
-  city: (s) => `<div class="skyline">${s.city.buildings.map((b, i) => `<div class="bldg" style="height:${40 + (i % 5) * 18}px" title="${esc(b.name)}"></div>`).join("") || `<p class="note">Empty lot. A building arrives every 350 steps.</p>`}</div>
-    <p class="note">${s.city.buildings.length} of 24 plots filled.</p>`,
+  city: (s) => `<p class="note">${s.city.buildings.length} of 24 plots filled. A building arrives about every 350 steps.</p>`,
   reef: (s) => `<p class="note">${s.reef.days.length} walk day${s.reef.days.length === 1 ? "" : "s"}. A day counts after 40 steps.</p>
     <div class="plots">${s.reef.days.slice(-12).map((d, i) => `<div class="plot" style="background:${["#0e6b6b", "#148080", "#1a9090"][i % 3]}"><i style="background:#ff8fab;height:${30 + (i % 4) * 10}%"></i><small>${esc(d.slice(5))}</small></div>`).join("")}</div>`,
   eggs: (s) => `<div class="eggs">${s.eggs.map((egg) => `<article class="card row">
@@ -319,9 +309,7 @@ const painters = {
     const form = pace >= 130 ? "comet" : pace > 0 && pace < 90 ? "loaf" : "buddy";
     const weather = weatherKind(s.sensors.weather?.code);
     const hills = s.sensors.hilliness > 0.45;
-    return `<div class="spikes">${hills ? "<b></b><b></b><b></b>" : ""}</div>
-      <div class="blob" data-form="${form}" data-weather="${esc(weather)}" style="--hue:${s.blob.hue}"><div class="eyes"><i></i><i></i></div></div>
-      <p class="note">${esc(s.blob.name)} is ${form === "comet" ? "stretched by pace" : form === "loaf" ? "round and unhurried" : "just themselves"}. Weather: ${esc(weather)}. ${hills ? "Hill spikes are out." : "No hill spikes right now."}</p>
+    return `<p class="note">${esc(s.blob.name)} is ${form === "comet" ? "stretched by pace" : form === "loaf" ? "round and unhurried" : "just themselves"}. Weather: ${esc(weather)}. ${hills ? "Hill spikes are out." : "No hill spikes right now."}</p>
       <label class="field">Name<input id="blob-name" maxlength="18" value="${esc(s.blob.name)}"></label>
       <button type="button" class="btn secondary" data-act="rename" data-which="blob">Save name</button>
       <p class="tiny">Pace updates while the motion sensor is on. Weather fills in after a walk shares location, from a public forecast.</p>`;
@@ -329,8 +317,7 @@ const painters = {
   family: (s) => `<div class="stack">${s.family.nodes.map((n) => `<article class="card"><strong>${esc(n.name)}</strong> · gen ${n.gen}<div class="tiny">${esc(n.pattern)} · ${esc(n.fins)} fins · hue ${n.hue}${n.parent ? ` · child of ${esc(s.family.nodes.find((p) => p.id === n.parent)?.name || "")}` : ""}</div></article>`).join("")}</div>
     <button type="button" class="btn" data-act="generation">Raise the next koi</button>
     <p class="note">Costs 4,000 steps since the last child. Traits mostly copy, then drift.</p>`,
-  dog: (s) => `<div class="dog ${s.dog.happiness < 40 ? "sad" : ""}"><div class="ear l"></div><div class="ear r"></div><div class="head"><div class="face"><i></i><i></i></div></div></div>
-    ${meter("dog", s.dog.happiness, `${s.dog.name}'s spirits`, s.dog.happiness < 40 ? "misses you" : "glad")}
+  dog: (s) => `${meter("dog", s.dog.happiness, `${s.dog.name}'s spirits`, s.dog.happiness < 40 ? "misses you" : "glad")}
     <p class="note">Skipped days lower the mood${s.settings.gentle || s.settings.recovery ? ", more gently while Gentle or Recovery is on" : ""}. Walks and simulated steps bring it back. Missed days noticed: ${s.dog.missedDays}.</p>
     <p>Tricks learned: ${s.dog.tricks.length ? s.dog.tricks.map(esc).join(", ") : "none yet"}.</p>
     <label class="field">Name<input id="dog-name" maxlength="18" value="${esc(s.dog.name)}"></label>
@@ -338,22 +325,10 @@ const painters = {
   storybuddy: (s) => `<div class="stack">${s.storyBuddy.log.length ? s.storyBuddy.log.map((line, i) => `<article class="card"><p class="tiny">Half-mile ${i + 1}</p><p>${esc(line)}</p></article>`).join("") : `<p class="note">The first page unlocks at half a mile.</p>`}</div>`,
   ghost: (s) => {
     const opacity = ghostOpacity(s);
-    return `<div class="ghost-fig" style="--ghost:${opacity.toFixed(2)}"></div>
-      <p>Visible ${Math.round(opacity * 100)}%. Miles make them solid. After dusk they come in a little faster.</p>
+    return `<p>Visible ${Math.round(opacity * 100)}%. Miles make them solid. After dusk they come in a little faster.</p>
       <p class="note">They have been beside you for ${s.ghost.seen.toLocaleString()} counted steps.</p>`;
   },
-  robot: (s) => `<div class="robot">
-      <div class="antenna ${s.robot.parts.includes("antenna") ? "on" : ""}" data-part></div>
-      <div class="head ${s.robot.parts.includes("plate") ? "on" : ""}" data-part></div>
-      <div class="eye ${s.robot.parts.includes("eye") ? "on" : ""}" data-part style="left:58px"></div>
-      <div class="eye ${s.robot.parts.includes("eye") ? "on" : ""}" data-part style="left:78px"></div>
-      <div class="body ${s.robot.parts.includes("core") ? "on" : ""}" data-part></div>
-      <div class="arm l ${s.robot.parts.includes("arm") ? "on" : ""}" data-part></div>
-      <div class="arm r ${s.robot.parts.includes("bolt") ? "on" : ""}" data-part></div>
-      <div class="leg l ${s.robot.parts.includes("leg") ? "on" : ""}" data-part></div>
-      <div class="leg r ${s.robot.parts.includes("gear") ? "on" : ""}" data-part></div>
-    </div>
-    <div class="stack">${ROBOT_PARTS.map((p) => `<div class="spread"><span>${s.robot.parts.includes(p.id) ? "●" : "○"} ${esc(p.name)}</span><span class="tiny">${p.steps} steps</span></div>`).join("")}</div>`,
+  robot: (s) => `<div class="stack">${ROBOT_PARTS.map((p) => `<div class="spread"><span>${s.robot.parts.includes(p.id) ? "●" : "○"} ${esc(p.name)}</span><span class="tiny">${p.steps} steps</span></div>`).join("")}</div>`,
   personality: (s) => `<div class="row">${["warm", "comic", "roast"].map((tone) => `<button type="button" class="chip" data-act="tone" data-tone="${tone}" aria-pressed="${s.personality.tone === tone}">${tone}</button>`).join("")}</div>
     <article class="card"><p>${esc(s.personality.last || "Tap for a line. Roast softens itself in Gentle and Recovery mode.")}</p></article>
     <button type="button" class="btn" data-act="talk">Say something</button>`,
@@ -566,6 +541,7 @@ function moodBlock(state) {
 
 function journalHome(state) {
   return `<section class="stack">
+    <div class="stage-slot" data-scene="journal"></div>
     <p class="kicker">Journal</p>
     <h1>What the walk felt like.</h1>
     <div class="row">
@@ -581,6 +557,7 @@ function journalHome(state) {
 
 function settings(state) {
   return `<section class="stack">
+    <div class="stage-slot compact" data-scene="settings"></div>
     <p class="kicker">Settings</p>
     <h1>Make it yours.</h1>
     <article class="card"><p class="preview-type">The koi remembers every step.</p><p class="note">Preview follows the font, size, and colors below.</p></article>

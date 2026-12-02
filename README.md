@@ -1,6 +1,6 @@
 # KoiFlame Walking Buddy
 
-A mobile-first walking game for Michael Carlson (studio: KoiFlame). Steps feed a koi that grows from fry to dragon koi, and the same steps move fifty smaller modes. It is a static site: open it in Safari, add it to the iPhone home screen, and it keeps working offline.
+A mobile-first walking game for Michael Carlson (studio: KoiFlame). Steps feed a koi that grows from fry to dragon koi, and the same steps move fifty smaller modes. The pond and every mode are 3D scenes (Three.js, vendored for offline use): animated water, a swimming koi that grows, and a low-poly centerpiece for the rest. One shared renderer caps its pixel ratio, pauses while the app is hidden, and drops to a low-power path on modest phones or when reduced motion is on. Drag to orbit and pinch to zoom. Themes and backgrounds recolor the sky, fog, and lights. It is a static site: open it in Safari, add it to the iPhone home screen, and it keeps working offline.
 
 **Live:** https://carlsonmichael6453.github.io/walking-buddy/
 

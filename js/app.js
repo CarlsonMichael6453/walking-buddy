@@ -24,6 +24,7 @@ import { ambienceOn, breathTone, chime, musicOn, startAmbience, startMusic, stop
 import { hubCards, meterMap, viewHtml } from "./screens.js";
 import { attachMotionIfGranted, enableMotion, paceNow, startGeo, stopGeo } from "./sensors.js";
 import { bootState, getState, persist, replaceState, subscribe, update } from "./state.js";
+import { bindChrome, mountViewStage, syncStage } from "./stage.js";
 
 const ui = {
   hubQuery: "",
@@ -51,6 +52,7 @@ export function bootApp() {
   app.addEventListener("submit", (event) => event.preventDefault());
   window.addEventListener("hashchange", () => paint());
   attachMotionIfGranted(state);
+  bindChrome(app);
   if (!location.hash) location.replace("#pond");
   paint();
 }
@@ -59,6 +61,7 @@ function onState(state, events) {
   applyAppearance(state.settings);
   fillChrome(state);
   fillBinds(state);
+  syncStage(state);
   announce(events, state);
   const structural = events.some((event) => event.structural);
   const typing = document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
@@ -77,7 +80,11 @@ function paint() {
   const state = getState();
   const route = parseHash();
   document.getElementById("app").classList.toggle("welcoming", !state.welcomeSeen);
-  document.getElementById("view").innerHTML = viewHtml(route, state, ui);
+  const view = document.getElementById("view");
+  view.innerHTML = viewHtml(route, state, ui);
+  view.classList.remove("rise3d");
+  void view.offsetWidth;
+  view.classList.add("rise3d");
   highlight(route);
   fillChrome(state);
   fillBinds(state);
@@ -111,6 +118,7 @@ function mount(route) {
   if (route.name === "walk" && getState().walk.active) {
     clockTimer = window.setInterval(tickClock, 1000);
   }
+  mountViewStage(getState());
 }
 
 function parseHash() {

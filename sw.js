@@ -1,4 +1,4 @@
-const CACHE = "koiflame-v1";
+const CACHE = "koiflame-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,9 @@ const ASSETS = [
   "./js/audio.js",
   "./js/sensors.js",
   "./js/media.js",
+  "./js/stage.js",
+  "./js/scenes.js",
+  "./js/vendor/three.module.js",
   "./manifest.webmanifest",
   "./icons/favicon.svg",
   "./icons/icon-192.png",
